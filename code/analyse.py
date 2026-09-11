@@ -15,24 +15,24 @@ spark = SparkSession.builder \
     .config("spark.sql.warehouse.dir", "/tmp/spark-warehouse") \
     .getOrCreate()
 
-print("🚀 Étape 1 : Moteur Apache Spark et stockage Hadoop initialisés !")
+print("Étape 1 : Moteur Apache Spark et stockage Hadoop initialisés !")
 
 # 2. CHARGEMENT DU FICHIER
 if not os.path.exists(CHEMIN_FICHIER):
-    print(f"❌ Erreur : Le fichier est introuvable au chemin : {CHEMIN_FICHIER}")
+    print(f"Erreur : Le fichier est introuvable au chemin : {CHEMIN_FICHIER}")
     spark.stop()
     exit()
 
 df = spark.read.csv(CHEMIN_FICHIER, header=True, inferSchema=True)
-print("📋 Étape 2 : Fichier chargé avec succès.")
+print("Étape 2 : Fichier chargé avec succès.")
 
 # 3. NETTOYAGE DES DONNÉES (DATA CLEANING)
 # Suppression des doublons et des lignes vides
 df_nettoye = df.dropDuplicates().dropna()
-print(f"🧹 Étape 3 : Nettoyage achevé. Lignes valides : {df_nettoye.count()}")
+print(f"Étape 3 : Nettoyage achevé. Lignes valides : {df_nettoye.count()}")
 
 # 4. CALCULS BIG DATA (AGRÉGATIONS SPARK)
-print("\n📊 Étape 4 : Calculs statistiques en cours...")
+print("\nÉtape 4 : Calculs statistiques en cours...")
 
 # Calcul A : Ventes totales par Ville (City)
 ventes_par_ville = df_nettoye.groupBy("City").sum("Total").withColumnRenamed("sum(Total)", "Ventes_Totales")
@@ -47,6 +47,6 @@ df_cat_pandas = ventes_par_categorie.toPandas()
 # Sauvegarde des résultats propres
 df_ville_pandas.to_csv(os.path.join(DOSSIER_DONNEES, "ventes_par_ville.csv"), index=False)
 df_cat_pandas.to_csv(os.path.join(DOSSIER_DONNEES, "ventes_par_categorie.csv"), index=False)
-print("💾 Étape 5 : Résultats consolidés sauvegardés sous format CSV léger.")
+print("Étape 5 : Résultats consolidés sauvegardés sous format CSV léger.")
 
 spark.stop()
